@@ -1,0 +1,493 @@
+/* The four-view layout: the side rail, the calendar timeline, the workflow grid and the weekly review.
+   Plinth tokens only (theme/plinth.css); loaded by Day.tsx after day.css. */
+
+.day.flow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  max-width: 1320px;
+  align-items: start;
+}
+.flow-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* the rail */
+.flow-rail {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 2px solid var(--pl-ink);
+  border-radius: var(--pl-radius);
+  background: var(--pl-canvas);
+}
+.flow-rail__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 68px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  color: var(--pl-mute);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.flow-rail__link:hover {
+  background: var(--pl-paper);
+  color: var(--pl-ink);
+}
+.flow-rail__link.is-on {
+  background: var(--pl-ink);
+  color: var(--pl-canvas);
+}
+.flow-rail__link:focus-visible {
+  outline: 3px solid var(--pl-coral);
+  outline-offset: 2px;
+}
+
+/* category chips */
+.flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--pl-hairline);
+  border-radius: 999px;
+  background: var(--pl-canvas);
+  font-size: 13px;
+  font-weight: 600;
+}
+.flow-chip__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+.flow-chip__min {
+  color: var(--pl-mute);
+  font-weight: 400;
+}
+
+/* the calendar */
+.flow-cal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.flow-side {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  /* room for the panels' pressed shadow */
+  padding: 0 6px 8px 0;
+}
+.flow-side__hint {
+  margin: 0;
+}
+.flow-cal__scroll {
+  padding: 18px 14px 14px 0;
+}
+.flow-cal__empty {
+  margin: 0 0 8px 14px;
+}
+.flow-grid {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-hour {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px solid var(--pl-hairline);
+}
+.flow-hour span {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  width: 58px;
+  padding-right: 8px;
+  background: var(--pl-canvas);
+  color: var(--pl-mute);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: right;
+  white-space: nowrap;
+}
+.flow-now {
+  position: absolute;
+  left: 58px;
+  right: 0;
+  height: 0;
+  border-top: 2px solid var(--pl-bad);
+  z-index: 2;
+  pointer-events: none;
+}
+.flow-now::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--pl-bad);
+}
+.flow-slot {
+  position: absolute;
+  left: 66px;
+  right: 0;
+  z-index: 1;
+}
+.flow-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 6px 10px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, var(--pl-canvas));
+  border-left: 5px solid var(--c);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--c) 13%, var(--pl-canvas));
+  color: var(--pl-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.flow-card:hover {
+  background: color-mix(in srgb, var(--c) 22%, var(--pl-canvas));
+}
+.flow-card.is-open {
+  border-color: var(--pl-ink);
+  border-left-color: var(--c);
+  box-shadow: 0 0 0 1px var(--pl-ink);
+}
+.flow-card:focus-visible {
+  outline: 3px solid var(--pl-coral);
+  outline-offset: 1px;
+}
+.flow-card__title {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.flow-card__time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  color: var(--pl-mute);
+  font-size: 12px;
+  white-space: nowrap;
+}
+/* a short card: title and time on one line */
+.flow-card.is-short {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.flow-card.is-short .flow-card__title {
+  flex: 0 1 auto;
+}
+.flow-card.is-short .flow-card__time {
+  flex: none;
+}
+
+/* the opened card */
+.flow-detail__head {
+  gap: 8px;
+}
+.flow-detail__cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.flow-detail__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.flow-detail__title {
+  margin: 0;
+  font: 600 18px/1.25 var(--pl-display);
+  letter-spacing: -0.01em;
+}
+.flow-detail__time {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  color: var(--pl-mute);
+  font-size: 13px;
+}
+.flow-detail__sum {
+  margin: 4px 0 0;
+}
+
+/* the card's controls and window list were laid out for a wide row; in the side pane they stack */
+.flow-side .day-tl__detail {
+  padding: 0 18px 16px;
+}
+.flow-side .day-win__item {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+}
+.flow-side .day-win__cat {
+  grid-column: 1 / -1;
+}
+.flow-side .day-win__cat .studio-select {
+  max-width: none;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* the workflow grid (Daily) and the weekly rows share cells and hour ticks */
+.flow-work__scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.flow-work__grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 560px;
+}
+.flow-work__row,
+.flow-week__row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.flow-work__label {
+  overflow: hidden;
+  color: var(--pl-mute);
+  font-size: 12px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.flow-work__cells {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 2px;
+}
+.flow-work__cell {
+  display: block;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--pl-paper-deep);
+}
+.flow-work__row.is-distraction {
+  margin-top: 4px;
+}
+.flow-work__row.is-distraction .flow-work__cell {
+  height: 8px;
+}
+.flow-work__ticks {
+  position: relative;
+  display: block;
+  height: 18px;
+  overflow: hidden;
+}
+.flow-work__ticks span {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  color: var(--pl-mute);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.flow-work__ticks span:first-child {
+  transform: none;
+}
+.flow-work__ticks span.is-end {
+  transform: translateX(-100%);
+}
+
+/* the weekly review */
+.flow-week {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.flow-week__wide {
+  grid-column: 1 / -1;
+}
+.flow-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.flow-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.flow-stat__n {
+  font: 600 22px/1.2 var(--pl-display);
+  letter-spacing: -0.01em;
+}
+.flow-week__chart {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.flow-week__row {
+  grid-template-columns: 38px minmax(0, 1fr);
+}
+.flow-week__day {
+  color: var(--pl-mute);
+  font-size: 12px;
+  text-decoration: none;
+}
+a.flow-week__day:hover {
+  color: var(--pl-ink);
+  text-decoration: underline;
+}
+.flow-week__cells {
+  display: flex;
+  gap: 1px;
+}
+.flow-week__cells .flow-work__cell {
+  flex: 1 1 0;
+  height: 14px;
+  border-radius: 2px;
+}
+.flow-week__track {
+  position: relative;
+  display: block;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--pl-paper-deep);
+}
+.flow-week__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 2px;
+  /* a hairline between neighbouring blocks */
+  box-shadow: inset -1px 0 0 var(--pl-canvas);
+}
+.flow-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.flow-group {
+  flex: 1 1 180px;
+  min-width: 180px;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, var(--pl-canvas));
+  border-top: 4px solid var(--c);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--c) 9%, var(--pl-canvas));
+}
+.flow-group__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.flow-group__apps {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 10px 10px;
+  list-style: none;
+}
+.flow-group__apps li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.flow-group__app {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.flow-group__min {
+  flex: none;
+  color: var(--pl-mute);
+}
+
+@media (max-width: 980px) {
+  .flow-cal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flow-side {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .flow-week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .day.flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flow-rail {
+    position: static;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .flow-rail__link {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .flow-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flow-work__row {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}
+
+/* the ring sits in a half-width column on Daily: its legend drops under the ring when there is no room beside it */
+.flow .day-ring__body {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+.flow .day-legend--col li {
+  min-width: 0;
+}
